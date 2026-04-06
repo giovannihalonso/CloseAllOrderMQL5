@@ -62,7 +62,6 @@ bool   CreateOrUpdateButton(const string name,
                             const color txt,
                             const color border);
 string PositionTypeToString(const ENUM_POSITION_TYPE type);
-int    GetPanelX();
 
 //==================================================
 // OnInit: crea panel y deja listo el EA
@@ -148,7 +147,7 @@ bool CreateButtons()
    RemoveButtons();
    UpdateButtonsPosition();
 
-   int x = GetPanelX();
+   int x = PanelRightOffset;
    int yTitle = PanelTopOffset;
    int yBtn1 = yTitle + 14;
    int yBtn2 = yBtn1 + ButtonHeight + ButtonSpacing;
@@ -159,7 +158,7 @@ bool CreateButtons()
       PrintFormat("No se pudo crear %s. Error=%d", LABEL_PANEL_TITLE, GetLastError());
       return(false);
    }
-   ObjectSetInteger(0, LABEL_PANEL_TITLE, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+   ObjectSetInteger(0, LABEL_PANEL_TITLE, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
    ObjectSetInteger(0, LABEL_PANEL_TITLE, OBJPROP_XDISTANCE, x);
    ObjectSetInteger(0, LABEL_PANEL_TITLE, OBJPROP_YDISTANCE, yTitle);
    ObjectSetInteger(0, LABEL_PANEL_TITLE, OBJPROP_COLOR, ButtonTextColor);
@@ -196,21 +195,21 @@ bool CreateButtons()
 //==================================================
 void UpdateButtonsPosition()
 {
-   int x = GetPanelX();
+   int x = MathMax(PanelRightOffset, 0);
    int yTitle = MathMax(PanelTopOffset, 0);
    int yBtn1 = yTitle + 14;
    int yBtn2 = yBtn1 + ButtonHeight + ButtonSpacing;
 
    if(ObjectFind(0, LABEL_PANEL_TITLE) >= 0)
    {
-      ObjectSetInteger(0, LABEL_PANEL_TITLE, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+      ObjectSetInteger(0, LABEL_PANEL_TITLE, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
       ObjectSetInteger(0, LABEL_PANEL_TITLE, OBJPROP_XDISTANCE, x);
       ObjectSetInteger(0, LABEL_PANEL_TITLE, OBJPROP_YDISTANCE, yTitle);
    }
 
    if(ObjectFind(0, BTN_CLOSE_ALL) >= 0)
    {
-      ObjectSetInteger(0, BTN_CLOSE_ALL, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+      ObjectSetInteger(0, BTN_CLOSE_ALL, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
       ObjectSetInteger(0, BTN_CLOSE_ALL, OBJPROP_XDISTANCE, x);
       ObjectSetInteger(0, BTN_CLOSE_ALL, OBJPROP_YDISTANCE, yBtn1);
       ObjectSetInteger(0, BTN_CLOSE_ALL, OBJPROP_XSIZE, ButtonWidth);
@@ -219,7 +218,7 @@ void UpdateButtonsPosition()
 
    if(ObjectFind(0, BTN_CLOSE_WINNERS) >= 0)
    {
-      ObjectSetInteger(0, BTN_CLOSE_WINNERS, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+      ObjectSetInteger(0, BTN_CLOSE_WINNERS, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
       ObjectSetInteger(0, BTN_CLOSE_WINNERS, OBJPROP_XDISTANCE, x);
       ObjectSetInteger(0, BTN_CLOSE_WINNERS, OBJPROP_YDISTANCE, yBtn2);
       ObjectSetInteger(0, BTN_CLOSE_WINNERS, OBJPROP_XSIZE, ButtonWidth);
@@ -439,7 +438,7 @@ bool CreateOrUpdateButton(const string name,
       }
    }
 
-   ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+   ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
    ObjectSetInteger(0, name, OBJPROP_XDISTANCE, x);
    ObjectSetInteger(0, name, OBJPROP_YDISTANCE, y);
    ObjectSetInteger(0, name, OBJPROP_XSIZE, w);
@@ -450,26 +449,11 @@ bool CreateOrUpdateButton(const string name,
    ObjectSetInteger(0, name, OBJPROP_FONTSIZE, ButtonFontSize);
    ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
    ObjectSetInteger(0, name, OBJPROP_SELECTED, false);
-   ObjectSetInteger(0, name, OBJPROP_HIDDEN, false);
+   ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
    ObjectSetInteger(0, name, OBJPROP_BACK, false);
    ObjectSetString(0, name, OBJPROP_TEXT, text);
 
    return(true);
-}
-
-//==================================================
-// Calcula la posición X para centrar los botones arriba
-//==================================================
-int GetPanelX()
-{
-   long chartWidth = 0;
-   if(!ChartGetInteger(0, CHART_WIDTH_IN_PIXELS, 0, chartWidth))
-      return(MathMax(PanelRightOffset, 0));
-
-   int centeredX = (int)((chartWidth - ButtonWidth) / 2);
-   centeredX += MathMax(PanelRightOffset, 0);
-
-   return(MathMax(centeredX, 0));
 }
 
 //==================================================
